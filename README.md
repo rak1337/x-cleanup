@@ -2,8 +2,6 @@
 
 Delete all your posts and replies and undo your reposts on X (Twitter) straight from your browser. Likes are not touched.
 
-**Website:** <https://x-cleanup.rakshak.dev>, with a one-click *Copy the script* button.
-
 > ⚠️ Deletions are permanent.
 
 ## How to use
@@ -19,10 +17,8 @@ Keep the tab open and visible until the summary is printed.
 
 **To stop:** run `window.stopXCleanup = true` in the console.
 
-## Website
-
-`site/` holds the landing page. `./build.sh` assembles it with the script and a `version.json` into `site-dist/`; Cloudflare Workers Builds runs it on every push to `main` and deploys with [`wrangler.jsonc`](wrangler.jsonc). The version lives in `VERSION`.
-
 ## License
 
 [MIT](LICENSE)
+
+Built by [Rakshak D S](https://rakshak.dev).
