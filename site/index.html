@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>x-cleanup — delete your X posts from the browser console</title>
+<meta name="description" content="Delete all your posts and replies and undo your reposts on X (Twitter). One script, pasted into your own browser console. No install, no API keys, no account.">
+<meta property="og:title" content="x-cleanup">
+<meta property="og:description" content="Delete all your X posts and replies and undo reposts. No install, no API keys.">
+<meta property="og:url" content="https://x-cleanup.rakshak.dev/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23f4f4f4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0b0b0c; --panel:#141416; --line:#26262a; --ink:#f4f4f5; --mute:#a1a1aa; --warn:#f5b041; --ok:#7ee787; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:72px 24px 48px; }
+  code, kbd, pre { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  h1 { font:600 44px/1.1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.02em; margin:0 0 16px; }
+  .lead { font-size:19px; color:var(--mute); margin:0 0 28px; }
+  .lead strong { color:var(--ink); font-weight:600; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+  button, .btn { font-family:inherit; font-size:15px; font-weight:600; line-height:1; padding:13px 18px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  button.primary { background:var(--ink); color:#0b0b0c; border-color:var(--ink); }
+  button:focus-visible, .btn:focus-visible { outline:2px solid var(--ok); outline-offset:2px; }
+  .status { min-height:24px; font-size:14px; color:var(--ok); }
+  .warn { border:1px solid #3a2f17; background:#17130a; color:#f2d9a6; border-radius:12px; padding:14px 16px; margin:8px 0 40px; font-size:15px; }
+  .warn b { color:var(--warn); }
+  h2 { font-size:20px; margin:40px 0 12px; }
+  ol { padding-left:22px; margin:0; }
+  li { margin:0 0 12px; }
+  li::marker { color:var(--mute); font-family:ui-monospace,monospace; }
+  kbd, code { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:14px; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:14px; margin:8px 0 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h3 { margin:0 0 6px; font-size:15px; }
+  .card p { margin:0; color:var(--mute); font-size:14px; }
+  a { color:var(--ink); }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--mute); font-size:14px; display:flex; flex-wrap:wrap; gap:8px 20px; }
+  footer a { color:var(--mute); }
+  @media (max-width:520px){ main{padding-top:48px} h1{font-size:34px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>x-cleanup</h1>
+  <p class="lead">Delete <strong>all your posts and replies</strong> and undo your reposts on X, from your own browser. One script you paste into the console. <strong>No install, no API keys, no third-party login.</strong> Likes are left alone.</p>
+
+  <div class="actions">
+    <button class="primary" id="copy" type="button">Copy the script</button>
+    <a class="btn" href="/x-cleanup.js" target="_blank" rel="noopener">Read the source</a>
+    <a class="btn" href="https://github.com/rak1337/x-cleanup">GitHub</a>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <p class="warn"><b>Deletions are permanent.</b> X has no undo. Download your archive first (Settings → Your account → Download an archive) if you want a copy.</p>
+
+  <h2>How to use it</h2>
+  <ol>
+    <li>Sign in to <a href="https://x.com">x.com</a> on a desktop browser.</li>
+    <li>Open your profile's <b>Replies</b> tab: <code>https://x.com/&lt;your-username&gt;/with_replies</code></li>
+    <li>Open the console: <kbd>F12</kbd>, or <kbd>Cmd</kbd> <kbd>Option</kbd> <kbd>J</kbd> on a Mac, then the <b>Console</b> tab.</li>
+    <li>Paste the script and press <kbd>Enter</kbd>. If Chrome blocks pasting, type <code>allow pasting</code> and press Enter first.</li>
+    <li>Click <b>OK</b> to confirm. Progress prints in the console. Keep the tab open and visible until the summary appears.</li>
+  </ol>
+  <p>To stop at any point:</p>
+  <pre>window.stopXCleanup = true</pre>
+
+  <h2>Why it is safe to run</h2>
+  <div class="grid">
+    <div class="card"><h3>Runs only on your page</h3><p>It stops unless it is on x.com, on a profile tab, and that profile matches the signed-in account.</p></div>
+    <div class="card"><h3>The script calls no server</h3><p>No API key and nothing sent anywhere. It clicks the same menus you would.</p></div>
+    <div class="card"><h3>Readable in five minutes</h3><p>About 400 lines of plain JavaScript. Read it before you run it.</p></div>
+  </div>
+
+  <footer>
+    <span id="ver">x-cleanup</span>
+    <a href="https://github.com/rak1337/x-cleanup/blob/main/LICENSE">MIT License</a>
+    <span>Built by <a href="https://rakshak.dev">rakshak.dev</a></span>
+  </footer>
+</main>
+<script>
+  const status = document.getElementById("status");
+  document.getElementById("copy").addEventListener("click", async () => {
+    try {
+      const code = await (await fetch("/x-cleanup.js", { cache: "no-store" })).text();
+      await navigator.clipboard.writeText(code);
+      status.textContent = "Copied. Paste it into the console on your Replies tab.";
+    } catch {
+      status.textContent = "Copy failed. Open “Read the source” and copy it from there.";
+    }
+  });
+  fetch("/version.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(v => {
+    if (v && v.version) document.getElementById("ver").textContent = `x-cleanup v${v.version} · ${v.builtAt.slice(0, 10)}`;
+  }).catch(() => {});
+</script>
+<script defer src="/update-notice.js"></script>
+</body>
+</html>
